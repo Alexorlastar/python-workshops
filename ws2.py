@@ -6,13 +6,13 @@ def recherche_dichotomique(liste: list[int], cible: int) -> tuple[int, int]:
         etapes += 1
         milieu = (gauche + droite) // 2
         if liste[milieu] == cible:
-            return milieu, etapes
+            return {"position": milieu, "nb étapes": etapes}
         if liste[milieu] < cible:
             gauche = milieu + 1
         else:
             droite = milieu - 1
 
-    return -1, etapes
+    return {"position": -1, "nb étapes": etapes}
 
 
 nombres = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
