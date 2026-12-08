@@ -1,21 +1,25 @@
+import random
 import threading
 
-nombres = list(range(1, 1_000_001))
-total = 0
+n = 4
+nombres = [random.randint(1, 100) for _ in range(1_000_000)]
+resultats: list[int] = []
 sem = threading.Semaphore(1)
 
 
 def ajouter_morceau(morceau: list[int]) -> None:
-    global total
-    somme_locale = sum(morceau)
+    somme_carres = sum(x * x for x in morceau)
     with sem:
-        total += somme_locale
+        resultats.append(somme_carres)
 
 
-taille = len(nombres) // 4
+q, r = divmod(len(nombres), n)
 threads = [
-    threading.Thread(target=ajouter_morceau, args=(nombres[i : i + taille],))
-    for i in range(0, len(nombres), taille)
+    threading.Thread(
+        target=ajouter_morceau,
+        args=(nombres[i * q + min(i, r) : (i + 1) * q + min(i + 1, r)],),
+    )
+    for i in range(n)
 ]
 
 for t in threads:
@@ -23,4 +27,6 @@ for t in threads:
 for t in threads:
     t.join()
 
-print(f"Total : {total}")
+print(f"Total : {sum(resultats)}")
+
+# treading ne gagne pas de temps alors que multiprocessing divise le temps de calcul car le thread n'execute qu'un processus et python empêche le multithreading alors que le multi processing démarre plusieurs intérpréteur python
